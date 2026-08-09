@@ -1,11 +1,36 @@
-class MapLevel {
-  constructor() {
+class Canvas {
+  constructor(id) {
     /** @type {HTMLCanvasElement} */
-    this.elementHTML = document.getElementById("map-level");
+    this.elementHTML = document.getElementById(id);
 
     /** @type {CanvasRenderingContext2D} */
     this.ctx = this.elementHTML.getContext("2d");
+  }
 
+  draw(imgUrl, initRow, initCol) {
+    const imgSvg = new Image();
+
+    imgSvg.src = imgUrl;
+    const w = imgSvg.width;
+    const h = imgSvg.height;
+
+    imgSvg.onload = () => {
+      this.ctx.drawImage(imgSvg, initRow * w, initCol * h, w, h);
+    };
+  }
+
+  insert(imgUrl, initRow, initCol, numRows, numCols) {
+    for (let i = initRow; i < numRows + initRow; i++) {
+      for (let j = initCol; j < numCols + initCol; j++) {
+        this.draw(imgUrl, i, j);
+      }
+    }
+  }
+}
+
+class MapLevel extends Canvas {
+  constructor() {
+    super("map-level");
     this.matrizElementos = [
       [
         textures.grass,
@@ -109,45 +134,26 @@ class MapLevel {
     ];
   }
 
-  draw(i, j) {
-    const svg = this.matrizElementos[i][j];
-    const imgSvg = new Image();
-
-    imgSvg.src = svg;
-    imgSvg.onload = () => {
-      const xInicial = j * 16;
-      const yInicial = i * 16;
-
-      this.ctx.drawImage(imgSvg, xInicial, yInicial, 16, 16);
-    };
-  }
-
-  updateGrid(urlSVG, i, j) {
+  draw(urlSVG, i, j) {
     this.matrizElementos[i][j] = urlSVG;
-    this.draw(i, j);
-  }
-
-  insert(urlSVG, initRow, initCol, numRows, numCols) {
-    for (let i = initRow; i < numRows + initRow; i++) {
-      for (let j = initCol; j < numCols + initCol; j++) {
-        this.updateGrid(urlSVG, i, j);
-      }
-    }
+    super.draw(urlSVG, i, j);
   }
 
   render() {
-    for (let i = 0; i < 9; i++) {
-      for (let j = 0; j < 9; j++) {
-        this.draw(i, j);
+    const numRows = this.matrizElementos.length;
+    const numCols = this.matrizElementos[0].length;
+
+    for (let i = 0; i < numRows; i++) {
+      for (let j = 0; j < numCols; j++) {
+        this.draw(this.matrizElementos[i][j], i, j);
       }
     }
   }
 }
 
-class Player {
+class Player extends Canvas {
   constructor() {
-    this.elementHTML = document.getElementById("player");
-    this.ctx = this.elementHTML.getContext("2d");
+    super("player");
   }
 
   allowMoveRight() {}
@@ -161,14 +167,7 @@ class Player {
   allowMove() {}
 
   render() {
-    const imgSvg = new Image();
-
-    imgSvg.src = textures.player;
-    imgSvg.onload = () => {
-      this.ctx.drawImage(imgSvg, 0, 0, 16, 16);
-    };
-
-    return this.elementHTML;
+    super.draw(textures.player, 0, 0);
   }
 }
 
@@ -184,10 +183,9 @@ class Game {
 
 const g = new MapLevel();
 new Player().render();
+g.render();
 
 g.insert(textures.bricks, 0, 0, 1, 9);
 g.insert(textures.bricks, 8, 0, 1, 9);
 g.insert(textures.bricks, 1, 8, 7, 1);
 g.insert(textures.bricks, 1, 0, 7, 1);
-
-g.render();
