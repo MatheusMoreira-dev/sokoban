@@ -163,7 +163,7 @@ class Player {
   render() {
     const imgSvg = new Image();
 
-    imgSvg.src = textures.grass;
+    imgSvg.src = textures.player;
     imgSvg.onload = () => {
       this.ctx.drawImage(imgSvg, 0, 0, 16, 16);
     };

@@ -28,4 +28,9 @@ body {
 
 #map-level {
   border: 1px solid black;
+  z-index: 1;
+}
+
+#player {
+  z-index: 2;
 }
