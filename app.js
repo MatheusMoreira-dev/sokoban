@@ -1,5 +1,3 @@
-const e = { bricks: "./bricks.svg", grass: "./grass.svg" };
-
 class MapLevel {
   constructor() {
     /** @type {HTMLCanvasElement} */
@@ -10,103 +8,103 @@ class MapLevel {
 
     this.matrizElementos = [
       [
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
       ],
       [
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
       ],
       [
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
       ],
       [
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
       ],
       [
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
       ],
       [
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
       ],
       [
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
       ],
       [
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
       ],
       [
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
-        e.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
+        textures.grass,
       ],
     ];
   }
@@ -148,10 +146,8 @@ class MapLevel {
 
 class Player {
   constructor() {
-    this.elementHTML = document.createElement("img");
-    this.elementHTML.id = "player";
-
-    this.elementHTML.src = e.bricks;
+    this.elementHTML = document.getElementById("player");
+    this.ctx = this.elementHTML.getContext("2d");
   }
 
   allowMoveRight() {}
@@ -165,7 +161,13 @@ class Player {
   allowMove() {}
 
   render() {
-    this.allowMove();
+    const imgSvg = new Image();
+
+    imgSvg.src = textures.grass;
+    imgSvg.onload = () => {
+      this.ctx.drawImage(imgSvg, 0, 0, 16, 16);
+    };
+
     return this.elementHTML;
   }
 }
@@ -181,8 +183,11 @@ class Game {
 }
 
 const g = new MapLevel();
-g.insert(e.bricks, 0, 0, 1, 9);
-g.insert(e.bricks, 8, 0, 1, 9);
-g.insert(e.bricks, 1, 8, 7, 1);
-g.insert(e.bricks, 1, 0, 7, 1);
+new Player().render();
+
+g.insert(textures.bricks, 0, 0, 1, 9);
+g.insert(textures.bricks, 8, 0, 1, 9);
+g.insert(textures.bricks, 1, 8, 7, 1);
+g.insert(textures.bricks, 1, 0, 7, 1);
+
 g.render();
