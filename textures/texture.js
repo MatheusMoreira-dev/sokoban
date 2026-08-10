@@ -1,5 +1,5 @@
 const textures = {
-  bricks: "./textures/map/bricks.svg",
-  grass: "./textures/map/grass.svg",
+  bricks: "./textures/map/bricks.png",
+  desert: "./textures/map/desert.png",
   player: "./textures/player/heisenduck.png",
 };
