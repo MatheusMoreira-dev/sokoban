@@ -1,24 +1,42 @@
 class Canvas {
-  constructor(id) {
+  constructor(width, height) {
     /** @type {HTMLCanvasElement} */
-    this.elementHTML = document.getElementById(id);
+    this.elementHTML = document.createElement("canvas");
+
+    this.elementHTML.width = width;
+    this.elementHTML.height = height;
 
     /** @type {CanvasRenderingContext2D} */
     this.ctx = this.elementHTML.getContext("2d");
   }
 
-  draw(/** @type {Texture16} */ texture, initRow, initCol) {
+  draw(/** @type {Texture16} */ texture, initX, initY) {
     const img = texture.get();
-    const w = img.width;
-    const h = img.height;
+    this.ctx.drawImage(img, initX, initY);
+  }
+}
 
-    this.ctx.drawImage(img, initRow * w, initCol * h, w, h);
+class Grid extends Canvas {
+  constructor(totalRows, totalCols, pixelsGrid) {
+    this.totalRows = totalRows;
+    this.totalCols = totalCols;
+    this.pixelsGrid = pixelsGrid;
+
+    super(totalCols * pixelsGrid, totalRows * pixelsGrid);
   }
 
-  repeat(imgUrl, initRow, initCol, numRows, numCols) {
+  set(/** @type {Texture16} */ texture, initCol, initRow) {
+    super.draw(
+      texture,
+      initCol * this.pixelsGrid,
+      this.initRow * this.pixelsGrid,
+    );
+  }
+
+  repeat(/** @type {Texture16} */ texture, initRow, initCol, numRows, numCols) {
     for (let i = initRow; i < numRows + initRow; i++) {
       for (let j = initCol; j < numCols + initCol; j++) {
-        this.draw(imgUrl, i, j);
+        this.set(texture, i, j);
       }
     }
   }
