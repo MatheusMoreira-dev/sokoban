@@ -7,8 +7,8 @@ class Canvas {
     this.ctx = this.elementHTML.getContext("2d");
   }
 
-  async draw(/** @type {Texture16} */ texture, initRow, initCol) {
-    const img = await texture.get();
+  draw(/** @type {Texture16} */ texture, initRow, initCol) {
+    const img = texture.get();
     const w = img.width;
     const h = img.height;
 
