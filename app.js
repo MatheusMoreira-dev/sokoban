@@ -7,20 +7,15 @@ class Canvas {
     this.ctx = this.elementHTML.getContext("2d");
   }
 
-  draw(imgUrl, initRow, initCol) {
-    const imgSvg = new Image();
+  async draw(/** @type {Texture16} */ texture, initRow, initCol) {
+    const img = await texture.get();
+    const w = img.width;
+    const h = img.height;
 
-    imgSvg.src = imgUrl;
-
-    imgSvg.onload = () => {
-      const w = imgSvg.width;
-      const h = imgSvg.height;
-
-      this.ctx.drawImage(imgSvg, initRow * w, initCol * h, w, h);
-    };
+    this.ctx.drawImage(img, initRow * w, initCol * h, w, h);
   }
 
-  insert(imgUrl, initRow, initCol, numRows, numCols) {
+  repeat(imgUrl, initRow, initCol, numRows, numCols) {
     for (let i = initRow; i < numRows + initRow; i++) {
       for (let j = initCol; j < numCols + initCol; j++) {
         this.draw(imgUrl, i, j);
@@ -175,18 +170,27 @@ class Player extends Canvas {
 class Game {
   constructor() {
     this.mapLevel = new MapLevel();
+    //this.player;
   }
 
-  render() {
-    this.mapLevel.render();
+  async render() {
+    try {
+      await preloadTextures();
+
+      const g = new MapLevel();
+      new Player().render();
+      g.render();
+
+      g.repeat(textures.bricks, 0, 0, 1, 9);
+      g.repeat(textures.bricks, 8, 0, 1, 9);
+      g.repeat(textures.bricks, 1, 8, 7, 1);
+      g.repeat(textures.bricks, 1, 0, 7, 1);
+    } catch (err) {
+      console.log(err);
+    }
   }
+
+  start() {}
 }
 
-const g = new MapLevel();
-new Player().render();
-g.render();
-
-g.insert(textures.bricks, 0, 0, 1, 9);
-g.insert(textures.bricks, 8, 0, 1, 9);
-g.insert(textures.bricks, 1, 8, 7, 1);
-g.insert(textures.bricks, 1, 0, 7, 1);
+new Game().render();
