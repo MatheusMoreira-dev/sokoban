@@ -14,154 +14,70 @@ class Canvas {
     const img = texture.get();
     this.ctx.drawImage(img, initX, initY);
   }
+
+  render() {
+    return this.elementHTML;
+  }
 }
 
 class Grid extends Canvas {
-  constructor(totalRows, totalCols, pixelsGrid) {
+  constructor(totalRows, totalCols, pxByCell) {
+    super(totalCols * pxByCell, totalRows * pxByCell);
+
     this.totalRows = totalRows;
     this.totalCols = totalCols;
-    this.pixelsGrid = pixelsGrid;
+    this.pxByCell = pxByCell;
 
-    super(totalCols * pixelsGrid, totalRows * pixelsGrid);
+    this.matrix = Array.from({ length: totalRows }, () =>
+      Array(totalCols).fill(null),
+    );
   }
 
-  set(/** @type {Texture16} */ texture, initCol, initRow) {
-    super.draw(
-      texture,
-      initCol * this.pixelsGrid,
-      this.initRow * this.pixelsGrid,
-    );
+  put(/** @type {Texture16} */ texture, initCol, initRow) {
+    this.matrix[initRow][initCol] = texture;
+    super.draw(texture, initCol * this.pxByCell, initRow * this.pxByCell);
+  }
+
+  get(initCol, initRow) {
+    return this.matrix[initRow][initCol];
   }
 
   repeat(/** @type {Texture16} */ texture, initRow, initCol, numRows, numCols) {
     for (let i = initRow; i < numRows + initRow; i++) {
       for (let j = initCol; j < numCols + initCol; j++) {
-        this.set(texture, i, j);
+        this.put(texture, i, j);
       }
     }
   }
 }
 
-class MapLevel extends Canvas {
+class MapLevel {
   constructor() {
-    super("map-level");
-    this.matrizElementos = [
-      [
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-      ],
-      [
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-      ],
-      [
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-      ],
-      [
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-      ],
-      [
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-      ],
-      [
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-      ],
-      [
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-      ],
-      [
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-      ],
-      [
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-        textures.desert,
-      ],
-    ];
+    this.elementHTML = document.createElement("div");
+    this.elementHTML.classList.add("game-scale");
+
+    /** @type {Object.<string, Grid>} */
+    this.layers = {};
   }
 
-  draw(urlSVG, i, j) {
-    this.matrizElementos[i][j] = urlSVG;
-    super.draw(urlSVG, i, j);
+  zLayer(num) {
+    const z = String(num);
+    let layer = this.layers[z];
+
+    if (!layer) {
+      layer = new Grid(9, 9, 16);
+      layer.elementHTML.style.zIndex = z;
+      this.layers[z] = layer;
+    }
+
+    return layer;
   }
 
   render() {
-    const numRows = this.matrizElementos.length;
-    const numCols = this.matrizElementos[0].length;
+    const renderLayers = Object.values(this.layers).map((v) => v.render());
 
-    for (let i = 0; i < numRows; i++) {
-      for (let j = 0; j < numCols; j++) {
-        this.draw(this.matrizElementos[i][j], i, j);
-      }
-    }
+    this.elementHTML.append(...renderLayers);
+    return this.elementHTML;
   }
 }
 
@@ -188,7 +104,6 @@ class Player extends Canvas {
 class Game {
   constructor() {
     this.mapLevel = new MapLevel();
-    //this.player;
   }
 
   async render() {
@@ -196,13 +111,14 @@ class Game {
       await preloadTextures();
 
       const g = new MapLevel();
-      new Player().render();
-      g.render();
 
-      g.repeat(textures.bricks, 0, 0, 1, 9);
-      g.repeat(textures.bricks, 8, 0, 1, 9);
-      g.repeat(textures.bricks, 1, 8, 7, 1);
-      g.repeat(textures.bricks, 1, 0, 7, 1);
+      g.zLayer(1).repeat(textures.bricks, 0, 0, 1, 9);
+      g.zLayer(1).repeat(textures.bricks, 8, 0, 1, 9);
+      g.zLayer(1).repeat(textures.bricks, 1, 8, 7, 1);
+      g.zLayer(1).repeat(textures.bricks, 1, 0, 7, 1);
+      g.zLayer(1).repeat(textures.desert, 1, 1, 7, 7);
+
+      document.getElementById("game").append(g.render());
     } catch (err) {
       console.log(err);
     }
