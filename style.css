@@ -16,7 +16,7 @@ body {
   position: relative;
 }
 
-.game-scale {
+#game canvas {
   position: absolute;
   transform: translate(-50%, -50%) scale(4);
   top: 50%;
@@ -24,12 +24,4 @@ body {
 
   aspect-ratio: 1 / 1;
   image-rendering: pixelated;
-}
-
-#map-level {
-  z-index: 1;
-}
-
-#player {
-  z-index: 2;
 }

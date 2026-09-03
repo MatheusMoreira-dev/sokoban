@@ -1,111 +1,75 @@
-//Quadro livre
-class Canvas {
-  constructor(width, height) {
-    /** @type {HTMLCanvasElement} */
-    this.elementHTML = document.createElement("canvas");
+/** @type {HTMLCanvasElement} */
+const canvas = document.querySelector("#game canvas");
 
-    this.elementHTML.width = width;
-    this.elementHTML.height = height;
+/** @type {CanvasRenderingContext2D} */
+const ctx = canvas.getContext("2d");
 
-    /** @type {CanvasRenderingContext2D} */
-    this.ctx = this.elementHTML.getContext("2d");
+// Pedaço do Mapa
+class Tile {
+  constructor(texture) {
+    this.texture = texture;
   }
 
-  // Desenha na tela
-  draw(/** @type {Texture16} */ texture, initX, initY) {
-    const img = texture.get();
+  getWidth() {}
 
-    this.ctx.drawImage(img, initX, initY);
+  getHeight() {}
+}
+
+// Mapa do nível
+class LevelMap {
+  constructor(grid, tilesList) {
+    this.grid = grid;
+    this.tilesList = tilesList;
   }
 
-  // Retorna o elementoHTML
+  setMatrixLevel(matrixLevel) {
+    this.matrixLevel = matrixLevel;
+  }
+
   render() {
-    return this.elementHTML;
-  }
-}
+    let tile;
+    const mtx = this.matrixLevel;
+    const grd = this.grid;
 
-//Grid com base no canvas
-class Grid extends Canvas {
-  constructor(totalRows, totalCols, pxByCell) {
-    super(totalCols * pxByCell, totalRows * pxByCell);
+    for (let i = 0; i < mtx.length; i++) {
+      for (let j = 0; j < mtx[i].length; j++) {
+        tile = mtx[i][j];
 
-    this.totalRows = totalRows;
-    this.totalCols = totalCols;
-    this.pxByCell = pxByCell;
+        // -1 indica vazio
+        if (tile == -1) continue;
 
-    this.matrix = Array.from({ length: totalRows }, () =>
-      Array(totalCols).fill(null),
-    );
-  }
+        // Uso da variável tile para salvar a textura do tile
+        tile = this.tilesList[tile];
 
-  // Insere uma textura em um célual do grid
-  insertInCell(/** @type {Texture16} */ texture, col, row) {
-    if (!texture) return;
-
-    this.matrix[row][col] = texture;
-    super.draw(texture, col * this.pxByCell, row * this.pxByCell);
-  }
-
-  // Retorna uma célula da matriz
-  getMatrixCell(col, row) {
-    return this.matrix[row][col];
-  }
-
-  // Repete uma mesma textura
-  repeatTexture(
-    /** @type {Texture16} */ texture,
-    initRow,
-    initCol,
-    numRows,
-    numCols,
-  ) {
-    for (let i = initRow; i < numRows + initRow; i++) {
-      for (let j = initCol; j < numCols + initCol; j++) {
-        this.insertInCell(texture, j, i);
-      }
-    }
-  }
-
-  // Preenche o grid com texturas de uma matriz
-  fill(matrix = [], initRow = 0, initCol = 0) {
-    const offsetRow = Math.min(this.totalRows, matrix.length);
-    const offsetCol = Math.min(this.totalCols, matrix[0].length);
-
-    let texture;
-
-    for (let i = 0; i < offsetRow; i++) {
-      for (let j = 0; j < offsetCol; j++) {
-        texture = textures[matrix[i][j]];
-        this.insertInCell(texture, j + initCol, i + initRow);
+        grd.put(tile, i, j);
       }
     }
   }
 }
 
-//Mapa de um nivel
-class Level extends Grid {
-  constructor() {
-    super(9, 9, 16);
-    this.elementHTML.classList.add("game-scale");
+// Classe de Grid para o Mapa
+class Grid {
+  constructor(ctx) {
+    this.ctx = ctx;
+  }
+
+  put(tile, row, col) {
+    const width = tile.getWidth();
+    const height = tile.getHeight();
+
+    const initX = row * width;
+    const initY = col * height;
+
+    ctx.drawImage(tile, initX, initY);
   }
 }
 
+// Classe do Player
 class Player {
-  constructor(/** @type {Level} */ level) {
-    this.level = level;
-    this.pos = { x: 16, y: 16 };
-  }
-
-  render() {
-    this.level.draw(textures.player, this.pos.x, this.pos.y);
+  constructor(ctx) {
+    this.ctx = ctx;
   }
 }
-
-//Mover para a direita
-//Arrow Right é pressionado
-//O player é apagado do mapa
-//O bloco anterior é desenhado novamente
-//O player é desenhado a uma distância x a direita
 
 class Game {
   constructor() {
